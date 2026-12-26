@@ -10,10 +10,12 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://huangjunkai2023.github.io/P500_ER3P_ws/assets/platform.webp">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="architecture.css">
+  <script src="architecture.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -30,15 +32,13 @@
     <symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6 12-12"/></symbol>
     <symbol id="flow" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="6" rx="1"/><rect x="1" y="16" width="7" height="6" rx="1"/><rect x="16" y="16" width="7" height="6" rx="1"/><path d="M12 8v4m-7.5 4v-4h15v4"/></symbol>
     <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".5"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
-    <symbol id="control" viewBox="0 0 24 24"><path d="M7 6h10c3 0 4 4 5 10 .6 4.3-2.3 4.5-4.3 2.2L15 15H9l-2.7 3.2C4.3 20.5 1.4 20.3 2 16 3 10 4 6 7 6Z"/><path d="M6 10.5h4M8 8.5v4M15 11.5h.1m2.4-2H17.5"/></symbol>
-    <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="4"/><path d="M5 8h.1"/></symbol>
-    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13a8 3.5 0 0 0 16 0v-13M4 12a8 3.5 0 0 0 16 0"/></symbol>
     <symbol id="command" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M6 3v18M18 3v18" stroke-width="4" stroke-linecap="butt"/></symbol>
   </svg>
   <a href="#overview" class="skip" data-en="Skip to content">跳到正文</a>
   <header class="topbar">
     <div class="wrap header-inner">
-      <a class="brand" href="#overview"><img width="38" height="38" alt="" src="assets/mark.svg">P500<span class="slash">/</span>ER3Pro</a>
+      <a class="brand" href="#overview"><img width="42" height="36" alt="" src="assets/mark.svg?v=2">P500</a>
       <nav id="nav" aria-label="主导航" data-label="Main navigation">
         <a href="#overview" aria-current="location" data-en="Overview">项目概览</a>
         <a href="#demos" data-en="Demos">实机演示</a>
@@ -57,89 +57,106 @@
 
   <main>
     <section class="hero" id="overview" aria-labelledby="title">
-      <div class="blueprint" aria-hidden="true"></div>
+      <div class="studio" aria-label="硬件示意图" data-label="Hardware illustrations" role="group">
+        <div class="shot arm active">
+          <img src="assets/er3pro.webp" fetchpriority="high" draggable="false" alt="ER3Pro 机械臂与夹爪特写，AI 辅助渲染" data-alt="AI-assisted render of the ER3Pro arm and its gripper">
+        </div>
+        <div class="shot base" aria-hidden="true">
+          <img src="assets/p500.webp" draggable="false" alt="P500 移动底盘特写，AI 辅助渲染" data-alt="AI-assisted render of the P500 mobile base">
+        </div>
+        <div class="shot whole" aria-hidden="true">
+          <img src="assets/platform.webp" draggable="false" alt="机械臂安装在底盘上的整机示意图，AI 辅助渲染" data-alt="AI-assisted illustration of the integrated mobile manipulator">
+        </div>
+      </div>
+
       <div class="wrap hero-inner">
         <div class="intro">
-          <div class="eyebrow"><i></i>OPEN-SOURCE ROBOTICS</div>
-          <h1 id="title"><span class="model">P500 <em>+</em> ER3Pro</span><span class="name" data-en="Mobile Manipulation">移动操作平台</span></h1>
-          <p class="lead" data-en="A P500 mobile base paired with a seven-axis ER3Pro arm for teleoperation, dual-camera data collection and imitation learning.">集成 P500 移动底盘与 ER3Pro 七轴协作臂，支持遥操作示教、双视角数据采集与模仿学习。</p>
+          <div class="kicker"><i></i>Mobile Manipulation</div>
+          <h1 id="title"><span>P500 <em>+</em></span><span>ER3Pro</span></h1>
+          <p class="lead" data-en="Mobile manipulation and imitation learning">移动操作与模仿学习平台</p>
           <div class="hero-actions">
             <a class="cta primary" href="#demos"><svg><use href="#play"/></svg><span data-en="Watch demos">观看演示</span></a>
-            <a class="cta secondary" href="https://github.com/HuangJunkai2023/P500_ER3P_ws/blob/main/readme.md" target="_blank" rel="noopener">
-              <svg><use href="#book"/></svg><span data-en="Documentation">项目文档</span><svg class="external"><use href="#out"/></svg>
+            <a class="cta doc-link" href="https://github.com/HuangJunkai2023/P500_ER3P_ws/blob/main/readme.md" target="_blank" rel="noopener">
+              <span data-en="Documentation">项目文档</span><svg class="external"><use href="#out"/></svg>
             </a>
           </div>
-          <div class="stack" aria-label="技术栈" data-label="Technology stack">
-            <div class="ros"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="3" cy="3" r="2.7"/><circle cx="12" cy="3" r="2.7"/><circle cx="21" cy="3" r="2.7"/><circle cx="3" cy="12" r="2.7"/><circle cx="12" cy="12" r="2.7"/><circle cx="21" cy="12" r="2.7"/><circle cx="3" cy="21" r="2.7"/><circle cx="12" cy="21" r="2.7"/><circle cx="21" cy="21" r="2.7"/></svg>ROS</div>
-            <div class="torch"><svg viewBox="0 0 28 32" stroke="currentColor" fill="none"><path d="M13 2 5.2 9.8a12.3 12.3 0 1 0 17.5 0" stroke-width="3.1"/><circle cx="18.9" cy="6.2" r="2.35" fill="currentColor" stroke="none"/></svg>PyTorch</div>
-            <div class="docker"><svg viewBox="0 0 38 28" fill="currentColor" stroke="none"><path d="M1 13h27c1.4 0 2.4-.3 3.3-1-1.5-1.8-1.3-4.6-.4-6.5 2.1.9 3.1 2.6 3.5 4.5 1.2-.2 2.9.2 3.6.7-.6 2.6-2.9 4-5.2 4.1C29.5 23 23.1 27 14 27 5 27 1.2 20 1 13Zm1-4h4v3H2zm5 0h4v3H7zm5 0h4v3h-4zm5 0h4v3h-4zm5 0h4v3h-4zM7 5h4v3H7zm5 0h4v3h-4zm5 0h4v3h-4zm0-4h4v3h-4z"/></svg>docker</div>
-          </div>
         </div>
-        <figure class="product">
-          <svg class="underlay" viewBox="0 0 1254 1254" aria-hidden="true"><path d="M183 301 146 210Q106 89 240 51T385 53Q435 106 504 46 610 9 700 123L772 80Q880 79 871 180L848 231Q933 384 852 520L855 681 1111 790 1135 834 1131 1040 1083 1091 574 1193 210 969 202 811 226 730 694 646 720 550 770 465 759 300Q704 296 660 248L590 183 483 191 329 163 259 204 262 252 239 463 203 484 202 597 100 597 100 481 77 469 66 346 122 311Z"/></svg>
-          <img class="machine" width="1254" height="1254" src="assets/platform.webp" fetchpriority="high" alt="安装在 P500 移动底盘上的白色 ER3Pro 机械臂与平行夹爪，AI 辅助绘制的硬件示意图" data-alt="Illustration of an ER3Pro arm and parallel gripper on a P500 base, created with AI">
-          <svg class="leaders" viewBox="0 0 500 500" aria-hidden="true">
-            <path d="M294 76 346 24H440M61 194 23 156H-66M405 404l61-61h74"/>
-          </svg>
-          <div class="annotation arm"><span class="point"></span><div><b>ER3Pro</b><span data-en="7-axis arm">七轴协作臂</span></div></div>
-          <div class="annotation hand"><span class="point"></span><div><b>Jodell EPG</b><span data-en="Gripper">电动平行夹爪</span></div></div>
-          <div class="annotation base"><span class="point"></span><div><b>P500</b><span data-en="Mobile base">移动底盘</span></div></div>
-          <figcaption data-en="Hardware illustration">硬件示意图</figcaption>
-        </figure>
+      </div>
+      <div class="hardware-note">
+        <button class="hotspot" aria-expanded="false" aria-controls="hardware-detail" aria-label="查看硬件详情" data-label="Show hardware details"><svg><path d="M3 10H17 M10 3V17"/></svg></button>
+        <div class="popover" id="hardware-detail" hidden>
+          <div class="kicker" data-en="Hardware illustration">硬件示意图</div>
+          <h3></h3><p></p>
+        </div>
+      </div>
+      <div class="hero-foot wrap">
+        <div class="gallery" role="group" aria-label="切换硬件示意图" data-label="Browse hardware illustrations">
+          <button class="round previous" aria-label="上一张" data-label="Previous image"><svg><use href="#arrow"/></svg></button>
+          <button class="round next" aria-label="下一张" data-label="Next image"><svg><use href="#arrow"/></svg></button>
+          <div class="counter"><span>01</span><div><i></i></div>03</div>
+          <span class="hardware-name" aria-live="polite"></span>
+        </div>
+        <a class="scroll-cue" href="#demos" aria-label="下滑查看演示" data-label="Scroll to demos"><svg><use href="#arrow"/></svg></a>
       </div>
     </section>
-
-    <section class="section wrap" id="demos" aria-labelledby="demos-title">
+    <dl class="metrics wrap" aria-label="平台参数" data-label="Platform specifications">
+      <div><dt data-en="ER3Pro robot arm">ER3Pro 协作臂</dt><dd><b>7</b><span data-en="axes">轴</span></dd></div>
+      <div><dt data-en="Base and wrist cameras">基座与腕部相机</dt><dd><b>2</b><span data-en="views">路</span></dd></div>
+      <div><dt data-en="Phone, gamepad and UArm">手机、手柄与 UArm 示教</dt><dd><b>3</b><span data-en="inputs">种</span></dd></div>
+      <div><dt data-en="Policy control frequency">策略控制频率</dt><dd><b>10</b><span>Hz</span></dd></div>
+    </dl>
+    <section id="demos" aria-labelledby="demos-title">
+      <div class="film">
+        <video muted playsinline loop poster="assets/reel.webp" preload="none" data-src="assets/reel.mp4" aria-label="UArm 主从示教和地面拾取实拍剪辑" data-label="Highlights of UArm teleoperation and floor pickup"></video>
+        <div class="film-caption wrap">
+          <div class="kicker"><i></i>Field footage</div>
+          <h2 id="demos-title" data-en="Robot in motion">实机演示</h2>
+        </div>
+        <div class="film-controls wrap">
+          <button class="film-toggle round" aria-label="播放短片" data-label="Play reel"><svg><use href="#play"/></svg></button>
+          <span class="clock">00:00</span>
+          <input type="range" min="0" max="13.2" value="0" step=".05" aria-label="短片进度" data-label="Reel position">
+          <span>00:13</span>
+          <button class="expand" aria-label="全屏观看短片" data-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+        </div>
+      </div>
+      <div class="wrap demonstrations">
+        <div class="demo-head">
+          <h3 data-en="Two ways to teach the robot">两种遥操作方式</h3>
+          <span class="meta" data-en="Full recordings">完整实验记录</span>
+        </div>
+        <div class="videos">
+          <article>
+            <a class="player" href="assets/teleop.mp4" data-video="teleop" aria-label="播放桌面示教演示" data-label="Play tabletop demonstration">
+              <img src="assets/teleop.webp" width="1280" height="720" loading="lazy" alt="操作员移动桌上的主臂，ER3Pro 夹爪在工作台上方调整位置" data-alt="An operator guides the leader arm as the ER3Pro gripper moves over a workbench.">
+              <span class="play"><svg><use href="#play"/></svg></span><span class="duration">00:22</span>
+            </a>
+            <div class="record-title"><span>01</span><h3 data-en="UArm · Tabletop teleoperation">UArm 主从示教</h3></div>
+            <p data-en="The ER3Pro follows a small leader arm, adjusting the position and angle of the gripper above the workbench.">操作员移动桌面主臂，ER3Pro 跟随动作，在工作台上方调整夹爪的位置和角度。</p>
+          </article>
+          <article>
+            <a class="player" href="assets/pickup.mp4" data-video="pickup" aria-label="播放地面拾取演示" data-label="Play floor pickup video">
+              <img src="assets/pickup.webp" width="568" height="320" loading="lazy" alt="机械臂俯身，夹爪对准地上的黑色方块" data-alt="The arm reaches down to grasp a black block on the floor.">
+              <span class="play"><svg><use href="#play"/></svg></span><span class="duration">00:27</span>
+            </a>
+            <div class="record-title"><span>02</span><h3 data-en="Phone · Floor pickup">手机遥控拾取</h3></div>
+            <p data-en="The operator guides the arm with a phone to pick up a black block from the floor and place it on the mobile base.">操作员用手机控制机械臂下探，夹起地面的黑色方块，再将它放到底盘上。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap" id="system" aria-labelledby="system-title">
       <div class="section-heading">
-        <h2 id="demos-title" data-en="Robot demonstrations">实机演示</h2>
-        <span class="section-en">ROBOT DEMOS</span>
+        <div><div class="kicker"><i></i>Architecture</div>
+        <h2 id="system-title" data-en="How it works">系统架构</h2></div>
+        <a class="text-link" href="https://github.com/HuangJunkai2023/P500_ER3P_ws/blob/main/structure.md" target="_blank" rel="noopener"><span data-en="Architecture guide">模块关系图</span><svg class="external"><use href="#out"/></svg></a>
       </div>
-      <div class="videos">
-        <article>
-          <a class="player" href="assets/pickup.mp4" data-video="pickup" aria-label="播放地面拾取演示" data-label="Play floor pickup video">
-            <img src="assets/pickup.webp" width="568" height="320" loading="lazy" alt="机械臂俯身，夹爪对准地上的黑色方块" data-alt="The arm reaches down to grasp a black block on the floor.">
-            <span class="play"><svg><use href="#play"/></svg></span><span class="duration">00:27</span>
-          </a>
-          <h3 data-en="Floor pickup with phone control">手机遥操作 · 地面拾取</h3>
-          <p data-en="The operator uses a phone to lower the arm, grasp a block and bring it back to the mobile base.">操作员用手机控制机械臂下探，夹起地面的黑色方块，再将它放到底盘上。</p>
-        </article>
-        <article>
-          <a class="player" href="assets/teleop.mp4" data-video="teleop" aria-label="播放桌面示教演示" data-label="Play tabletop demonstration">
-            <img src="assets/teleop.webp" width="1280" height="720" loading="lazy" alt="操作员移动桌上的主臂，ER3Pro 夹爪在工作台上方调整位置" data-alt="An operator guides the leader arm as the ER3Pro gripper moves over a workbench.">
-            <span class="play"><svg><use href="#play"/></svg></span><span class="duration">00:22</span>
-          </a>
-          <h3 data-en="Tabletop teleoperation with UArm">UArm 主从示教 · 桌面操作</h3>
-          <p data-en="The operator moves a small leader arm. The ER3Pro follows its motion and adjusts the gripper above the workbench.">操作员移动桌面主臂，ER3Pro 跟随动作，在工作台上方调整夹爪的位置和角度。</p>
-        </article>
-      </div>
+      <div id="architecture"></div>
     </section>
-
-    <section class="system section" id="system" aria-labelledby="system-title">
-      <div class="wrap">
-        <div class="section-heading">
-          <h2 id="system-title" data-en="System architecture">系统架构</h2>
-          <span class="section-en">SYSTEM ARCHITECTURE</span>
-          <a class="text-link" href="https://github.com/HuangJunkai2023/P500_ER3P_ws/blob/main/structure.md" target="_blank" rel="noopener"><span data-en="Full architecture">模块关系图</span><svg class="external"><use href="#out"/></svg></a>
+    <section class="section" id="start" aria-labelledby="start-title">
+      <div class="wrap"><div class="section-heading">
+        <div><div class="kicker"><i></i>Development</div><h2 id="start-title" data-en="Quick start">快速开始</h2>
         </div>
-        <div class="architecture">
-          <div class="tabs" role="tablist" aria-label="选择工作流程" data-label="Workflow">
-            <button id="control-tab" role="tab" aria-selected="true" aria-controls="panel"><svg><use href="#control"/></svg><span data-en="Teleoperation">遥操作示教</span></button>
-            <button id="dataset-tab" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1"><svg><use href="#database"/></svg><span data-en="Data">数据采集</span></button>
-            <button id="training-tab" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1"><svg><use href="#chip"/></svg><span data-en="Training">策略训练</span></button>
-            <button id="policy-tab" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1"><svg><use href="#flow"/></svg><span data-en="Inference">实机推理</span></button>
-          </div>
-          <div id="panel" tabindex="0" role="tabpanel" aria-labelledby="control-tab">
-            <div class="pipeline"></div>
-            <p></p>
-            <a class="text-link" target="_blank" rel="noopener"><svg><use href="#github"/></svg><span data-en="View source">查看源码</span><svg class="external"><use href="#out"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="section wrap" id="start" aria-labelledby="start-title">
-      <div class="section-heading">
-        <h2 id="start-title" data-en="Quick start">快速开始</h2>
-        <span class="section-en">QUICK START</span>
       </div>
       <div class="getting-started">
         <div>
@@ -156,6 +173,7 @@ git submodule status</code></pre>
           <a href="https://github.com/HuangJunkai2023/P500_ER3P_ws/tree/main/doc" target="_blank" rel="noopener"><svg><use href="#chip"/></svg><span data-en="Hardware manuals">硬件与 SDK 手册</span><svg class="external"><use href="#out"/></svg></a>
           <a href="https://github.com/HuangJunkai2023/P500_ER3P_ws" target="_blank" rel="noopener"><svg><use href="#github"/></svg><span data-en="Source on GitHub">GitHub 代码仓库</span><svg class="external"><use href="#out"/></svg></a>
         </div>
+      </div>
       </div>
     </section>
   </main>

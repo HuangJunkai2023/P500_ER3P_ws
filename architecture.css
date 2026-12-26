@@ -1,0 +1,182 @@
+#architecture {
+  --ar-ink: #181918;
+  --ar-tone: #686a6b;
+  --ar-accent: #ff5426;
+  --ar-rule: #d9dbdb;
+  color: var(--ar-ink);
+  container-type: inline-size;
+}
+#architecture .ar-tabs, #architecture .ar-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#architecture .ar-tabs {
+  position: relative;
+  border-bottom: 1px solid var(--ar-rule);
+}
+#architecture .ar-tabs::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 25%;
+  background: var(--ar-accent);
+  transform: translateX(calc(var(--stage) * 100%));
+  transition: transform .32s cubic-bezier(.22, .61, .36, 1);
+}
+#architecture .ar-tabs button {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 0 22px;
+  color: var(--ar-tone);
+  font-size: clamp(16px, 1.65cqw, 23px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+#architecture .ar-tabs span {
+  font: 400 .67em/1.2 var(--mono, monospace);
+  letter-spacing: 0;
+}
+#architecture .ar-tabs button:is([aria-selected=true], :hover) { color: var(--ar-ink) }
+#architecture .ar-tabs [aria-selected=true] span { color: #cd3c15 }
+#architecture :focus-visible { outline: 2px solid #bd3b16; outline-offset: 3px }
+#architecture .ar-steps {
+  margin: 0;
+  padding: clamp(38px, 5cqw, 78px) 0;
+  list-style: none;
+  text-align: center;
+  animation: ar-appear .3s ease-out both;
+}
+#architecture .ar-image {
+  position: relative;
+  --illustration: min(68%, 225px);
+}
+#architecture .ar-art {
+  width: var(--illustration);
+  height: auto;
+  display: block;
+  margin: auto;
+  stroke: var(--ar-ink);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: white;
+}
+#architecture .ar-fine, #architecture .ar-dash { stroke: #969a9b; fill: none; stroke-width: 1 }
+#architecture .ar-dash { stroke-dasharray: 3 3 }
+#architecture .ar-open, #architecture .ar-thin, #architecture .ar-heavy { fill: none }
+#architecture .ar-thin { stroke-width: 1 }
+#architecture .ar-heavy { stroke-width: 3 }
+#architecture .ar-shade { fill: #e8eaea }
+#architecture .ar-dark { fill: var(--ar-ink) }
+#architecture .ar-spot { fill: var(--ar-accent); stroke: none }
+#architecture .ar-line { stroke: var(--ar-accent); stroke-width: 2.5; fill: none }
+#architecture .ar-flow, #architecture .ar-plus {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ar-accent);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+#architecture .ar-flow { width: calc(100% - var(--illustration)); height: 8px }
+#architecture .ar-flow svg { width: 100%; height: 8px; stroke: #858787; stroke-width: 1 }
+#architecture .ar-flow::after {
+  position: absolute;
+  content: '';
+  top: 0;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  border: solid var(--ar-ink);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+#architecture .ar-signal {
+  stroke: var(--ar-accent);
+  stroke-width: 3;
+  stroke-dasharray: 23 119;
+  stroke-dashoffset: -38;
+  animation: ar-signal 2.4s linear var(--delay) infinite;
+}
+@keyframes ar-signal {
+  0% { stroke-dashoffset: 24 }
+  33%, 100% { stroke-dashoffset: -101 }
+}
+@keyframes ar-appear {
+  from { opacity: 0; transform: translateY(5px) }
+  to { opacity: 1; transform: none }
+}
+#architecture .ar-caption { margin-top: clamp(16px, 2cqw, 28px) }
+#architecture .ar-caption strong {
+  display: block;
+  font-size: clamp(16px, 1.6cqw, 23px);
+  font-weight: 550;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+#architecture .ar-caption span {
+  display: block;
+  font-size: clamp(12px, 1.14cqw, 16px);
+  color: var(--ar-tone);
+  line-height: 1.5;
+  margin-top: 6px;
+}
+#architecture .ar-info {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ar-rule);
+  font-size: clamp(15px, 1.3cqw, 18px);
+  line-height: 1.85;
+}
+#architecture .ar-info p { margin: 0; max-width: min(80%, 50em); color: #4a4d4e }
+#architecture .ar-info a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#architecture .ar-info svg { stroke-width: 1.55; width: 16px; height: 16px }
+#architecture .ar-info a:hover { color: #c13814 }
+@container (max-width: 695px) {
+  #architecture .ar-tabs button {
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    padding: 10px 0 14px;
+    font-size: clamp(13px, 3.9cqw, 17px);
+  }
+  #architecture:lang(en) .ar-tabs button { font-size: clamp(10px, 3.15cqw, 17px) }
+  #architecture .ar-tabs span { font-size: 11px }
+  #architecture .ar-steps {
+    grid-template-columns: 1fr;
+    gap: 31px;
+    text-align: left;
+    padding: 30px 0;
+    max-width: 440px;
+    margin: auto;
+  }
+  #architecture .ar-steps li { display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 6% }
+  #architecture .ar-image { --illustration: min(100%, 132px) }
+  #architecture .ar-flow, #architecture .ar-plus { left: 50%; top: calc(100% + 15px) }
+  #architecture .ar-flow { width: 23px; transform: translate(-50%, -50%) rotate(90deg) }
+  #architecture .ar-caption { margin: 0 }
+  #architecture .ar-caption strong { font-size: clamp(16px, 5.1cqw, 19px) }
+  #architecture .ar-caption span { font-size: clamp(12px, 3.75cqw, 15px) }
+  #architecture .ar-info { flex-direction: column; gap: 12px; padding-top: 18px }
+  #architecture .ar-info p { max-width: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  #architecture .ar-tabs::after { transition: none }
+  #architecture .ar-signal, #architecture .ar-steps { animation: none }
+}

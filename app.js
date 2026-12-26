@@ -40,101 +40,222 @@ function highlightSection() {
   });
 }
 
-window.addEventListener('scroll', highlightSection, {passive:true});
-window.addEventListener('resize', () => {
-  if (innerWidth > 810) setMenu(false);
-  highlightSection();
-});
-
-// Keep source links aligned with the submodule revisions recorded in P500_ER3P_ws.
-const owner = 'https://github.com/HuangJunkai2023/';
-const tidybot = owner + 'tidybot2/blob/3a55c5b4e37e3310e15558ac837d40d2b0f342b9/';
-const workflows = [
-  {
-    nodes: [
-      ['control','操作输入','Control input','手机 / 手柄 / UArm','Phone / Gamepad / UArm'],
-      ['command','动作映射','Action mapping','tidybot2','tidybot2'],
-      ['flow','硬件接口','Interfaces','ROS 1 / xCore SDK','ROS 1 / xCore SDK'],
-      ['chip','实机执行','Robot','P500 + ER3Pro','P500 + ER3Pro']
-    ],
-    details: [
-      '操作员通过手机、手柄或 UArm 主臂示教。tidybot2 将操作输入转换为动作，底盘通过 ROS 1 接收速度指令，机械臂通过 xCore SDK 执行运动，末端夹爪由 RS485 控制。',
-      'The operator uses a phone, gamepad or UArm leader. Tidybot2 maps these inputs to actions. ROS 1 delivers velocity commands to the base, the xCore SDK drives the arm, and RS485 controls the gripper.'
-    ],
-    source: tidybot + 'main.py'
-  },
-  {
-    nodes: [
-      ['camera','双视角图像','Camera views','基座与腕部相机','Base and wrist'],
-      ['chip','状态与动作','State and actions','位姿与夹爪开度','Pose and gripper width'],
-      ['database','示教记录','Demonstrations','Episode / LeRobot','Episode / LeRobot'],
-      ['flow','训练数据','Training data','HDF5 / Zarr','HDF5 / Zarr']
-    ],
-    details: [
-      '采集程序记录相机画面、机器人状态和示教动作。常规示教保存为 Episode，随后转换为 HDF5。独立的 UArm 采集程序直接生成 LeRobot 数据集，随后转换为 Zarr。',
-      'The recorder saves images, robot states and actions. The standard pipeline converts episodes to HDF5. The separate UArm recorder creates a LeRobot dataset for conversion to Zarr.'
-    ],
-    source: tidybot + 'record_lerobot_uarm_er3pro.py'
-  },
-  {
-    nodes: [
-      ['database','示教数据集','Demonstrations','HDF5 / Zarr','HDF5 / Zarr'],
-      ['flow','任务配置','Task settings','观测与动作字段','Observations and actions'],
-      ['chip','模仿学习','Imitation learning','Diffusion Policy','Diffusion Policy'],
-      ['database','模型权重','Model weights','Checkpoint','Checkpoint']
-    ],
-    details: [
-      '为数据集选择匹配的任务配置，把相机图像和机器人状态作为观测，用示教动作训练 Diffusion Policy。训练保存的模型权重可供策略服务加载。',
-      'A task configuration maps images and robot state to observations. Diffusion Policy learns from the demonstrated actions and saves model checkpoints for the policy server.'
-    ],
-    source: owner + 'diffusion_policy/blob/eca0797fde09abb0a5022e4c7834307a35bccd1a/train.py'
-  },
-  {
-    nodes: [
-      ['camera','实时观测','Observations','图像与机器人状态','Images and robot state'],
-      ['flow','远程请求','Policy request','ZeroMQ','ZeroMQ'],
-      ['chip','策略推理','Inference','Policy Server','Policy Server'],
-      ['control','动作执行','Execution','机器人控制端','Robot controller']
-    ],
-    details: [
-      '控制端把相机画面和机器人状态通过 ZeroMQ 发送给策略服务。服务加载与任务匹配的模型，预测动作并返回给控制端。控制端将动作下发给硬件，再读取下一次观测。',
-      'The controller sends images and robot state to the policy server over ZeroMQ. The server uses a matching checkpoint to predict the next actions. The controller executes them and collects the next observation.'
-    ],
-    source: tidybot + 'policy_server.py'
-  }
+const hero = $('.hero');
+const shots = $$('.shot');
+const hotspot = $('.hotspot');
+const note = $('.popover');
+const hardware = [
+  ['ER3Pro · 七轴协作臂', 'ER3Pro · 7-axis arm',
+    '机械臂通过 xCore SDK 接收动作指令，末端通过 RS485 控制 Jodell EPG 电动平行夹爪。',
+    'The xCore SDK drives the arm. A wrist-mounted RS485 interface controls the Jodell EPG parallel gripper.'],
+  ['P500 · 移动底盘','P500 · Mobile base',
+    '控制程序把目标位姿转换为移动速度，通过 ROS 1 的 /cmd_vel 话题发送给 P500 底盘。',
+    'The controller converts target poses to velocities and sends them to the P500 via the ROS 1 /cmd_vel topic.'],
+  ['整机 · 移动操作平台','Integrated platform',
+    '基座和腕部相机从两个视角观察任务。采集程序把画面与机器人状态、示教动作一起保存，供模仿学习使用。',
+    'Base and wrist cameras capture each task from two viewpoints. The recorder pairs images with robot states and demonstrations for imitation learning.']
 ];
-
-const tabs = $$('[role="tab"]');
-const panel = $('#panel');
-let workflow = 0;
-function showFlow(index) {
-  workflow = index;
-  const data = workflows[workflow];
-  tabs.forEach((tab, i) => {
-    tab.setAttribute('aria-selected', String(i === index));
-    tab.tabIndex = i === index ? 0 : -1;
-  });
-  panel.setAttribute('aria-labelledby', tabs[index].id);
-  $('.pipeline', panel).innerHTML = data.nodes.map(([icon, zh, en, zhSub, enSub]) =>
-    '<div><svg aria-hidden="true"><use href="#' + icon + '"/></svg><b>' + local(zh, en) +
-    '</b><span>' + local(zhSub, enSub) + '</span></div>'
-  ).join('<svg aria-hidden="true"><use href="#arrow"/></svg>');
-  $('p', panel).textContent = local(...data.details);
-  $('a', panel).href = data.source;
+let shotIndex = 0;
+function showNote(show) {
+  hotspot.setAttribute('aria-expanded', String(show));
+  note.hidden = !show;
 }
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => showFlow(index));
-  tab.addEventListener('keydown', e => {
-    const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length,
-      Home: 0, End: tabs.length - 1 }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    tabs[next].focus();
-    showFlow(next);
+function renderHardware() {
+  const [zh,en,description,translation] = hardware[shotIndex];
+  $('h3',note).textContent = local(zh,en);
+  $('.hardware-name').textContent = local(['机械臂示意图','底盘示意图','整机示意图'][shotIndex],
+    ['Arm illustration','Base illustration','Full assembly'][shotIndex]);
+  $('p',note).textContent = local(description,translation);
+}
+function changeShot(dir) {
+  showNote(false);
+  shotIndex = (shotIndex + shots.length + dir) % shots.length;
+  hero.dataset.shot = shotIndex;
+  shots.forEach((shot,n) => {
+    shot.classList.toggle('active',n === shotIndex);
+    shot.setAttribute('aria-hidden',String(n !== shotIndex));
   });
+  $('.counter span').textContent = '0' + (shotIndex+1);
+  $('.counter i').style.transform = 'translateX(' + shotIndex*100 + '%)';
+  renderHardware();
+}
+$('.previous').onclick = () => changeShot(-1);
+$('.next').onclick = () => changeShot(1);
+hotspot.onclick = () => showNote(note.hidden);
+document.addEventListener('click',e => {
+  if (!e.target.closest('.hardware-note')) showNote(false);
+});
+document.addEventListener('keydown',e => {
+  if (e.key === 'Escape' && !note.hidden) showNote(false);
+  if (!viewer.open && scrollY < hero.offsetHeight/2 && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest('input,[role=tab],video')) {
+    if (e.key === 'ArrowRight') changeShot(1);
+    if (e.key === 'ArrowLeft') changeShot(-1);
+  }
+});
+let startPointer;
+const studio = $('.studio');
+studio.onpointerdown = e => {
+  if (e.isPrimary && e.button===0) {
+    startPointer = [e.clientX,e.clientY];
+    studio.setPointerCapture(e.pointerId);
+  }
+};
+studio.onpointercancel = () => {startPointer = null;};
+studio.onpointerup = e => {
+  if (!startPointer || !e.isPrimary) return;
+  const dx = e.clientX-startPointer[0];
+  const dy = e.clientY-startPointer[1];
+  if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.35) changeShot(dx<0?1:-1);
+  startPointer = null;
+};
+
+// The short reel responds to viewport visibility, the full clips stay on demand.
+const film = $('.film');
+const reel = $('video',film);
+const timeline = $('input',film);
+const toggle = $('.film-toggle');
+const fullscreen = $('.expand');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const saveData = navigator.connection?.saveData;
+let manualPlayback = null;
+let inView = false;
+function updateReelLabel() {
+  $('use',toggle).setAttribute('href',reel.paused?'#play':'#pause');
+  toggle.setAttribute('aria-label',reel.paused?local('播放短片','Play reel'):local('暂停短片','Pause reel'));
+  fullscreen.setAttribute('aria-label',document.fullscreenElement ? local('退出全屏','Exit full screen'):local('全屏观看短片','Full screen'));
+}
+function playReel() {
+  if (!reel.src) reel.src = reel.dataset.src;
+  reel.play().catch(updateReelLabel);
+}
+function syncReel() {
+  const canPlay = inView && !viewer.open && !document.hidden;
+  if (canPlay && (manualPlayback ?? (!reduced.matches && !saveData))) playReel();
+  else reel.pause();
+}
+toggle.onclick = () => {
+  manualPlayback = reel.paused;
+  if (manualPlayback) playReel();
+  else reel.pause();
+};
+reel.onplay = reel.onpause = updateReelLabel;
+function updateTime(seconds) {
+  $('.clock',film).textContent = '00:' + String(Math.floor(seconds)).padStart(2,'0');
+  timeline.value = seconds;
+  timeline.style.setProperty('--position',100 * seconds/timeline.max+'%');
+}
+reel.ontimeupdate = () => updateTime(reel.currentTime);
+timeline.oninput = () => {
+  if (!reel.src) reel.src = reel.dataset.src;
+  reel.preload = 'auto';
+  reel.currentTime = Number(timeline.value);
+  updateTime(reel.currentTime);
+};
+if (!film.requestFullscreen && !reel.webkitEnterFullscreen) fullscreen.hidden = true;
+fullscreen.onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else {
+    if (!reel.src) playReel();
+    if (film.requestFullscreen) await film.requestFullscreen();
+    else reel.webkitEnterFullscreen();
+  }
+};
+document.addEventListener('fullscreenchange',updateReelLabel);
+document.addEventListener('visibilitychange',syncReel);
+new IntersectionObserver(entries=>{
+  inView = entries[0].intersectionRatio >= .3;
+  syncReel();
+},{threshold:[0,.3]}).observe(film);
+
+const previews = $$('.player');
+previews.forEach(link=>{
+  let preview;
+  link.addEventListener('pointerenter',e=>{
+    if (e.pointerType !== 'mouse' || saveData || reduced.matches || viewer.open) return;
+    if (!preview) {
+      preview = document.createElement('video');
+      preview.muted = preview.loop = preview.playsInline = true;
+      preview.setAttribute('aria-hidden','true');
+      preview.src = link.href;
+      link.append(preview);
+    }
+    preview.play().then(()=>{
+      if (!preview.paused) link.classList.add('preview');
+    }).catch(()=>{});
+  });
+  function stop() {
+    if (preview) preview.pause();
+    link.classList.remove('preview');
+  }
+  link.addEventListener('pointerleave',stop);
+  link.addEventListener('click',stop);
 });
 
-// Only load an MP4 after the visitor has chosen one of the two demonstrations.
+const topbar = $('.topbar');
+let frame;
+function scrollMotion() {
+  frame = null;
+  topbar.classList.toggle('scrolled', scrollY > 14);
+  highlightSection();
+  const pos = film.getBoundingClientRect().top;
+  if (pos < -innerHeight && !reduced.matches) return;
+  const progress = reduced.matches ? 0 : Math.min(1, Math.max(0, (pos-innerHeight*.14) / (innerHeight*.83)));
+  film.style.setProperty('--gutter', (progress*6.4).toFixed(2)+'%');
+  film.style.setProperty('--radius',(progress*24).toFixed(2)+'px');
+  film.style.setProperty('--move',(progress*28).toFixed(1)+'px');
+  hero.style.setProperty('--drift', reduced.matches ? '0px' : Math.max(0,scrollY)*.135+'px');
+}
+function requestMotion() {
+  if (!frame) frame = requestAnimationFrame(scrollMotion);
+}
+window.addEventListener('scroll',requestMotion,{passive:true});
+window.addEventListener('resize',()=>{
+  if (innerWidth > 810) setMenu(false);
+  requestMotion();
+});
+reduced.addEventListener('change',()=>{
+  manualPlayback = null;
+  syncReel();
+  requestMotion();
+});
+const metrics = $('.metrics');
+if (!reduced.matches) {
+  const revealMetrics = new IntersectionObserver(([entry],observer)=>{
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (reduced.matches) return;
+    $$('.metrics b').forEach(el=>{
+      const value = Number(el.textContent);
+      const digits = document.createElement('i');
+      digits.textContent = Array.from({length:value+1},(_,i)=>i).join('\n');
+      digits.setAttribute('aria-hidden','true');
+      el.setAttribute('aria-label',String(value));
+      el.style.setProperty('--steps',value);
+      el.classList.add('odometer');
+      el.replaceChildren(digits);
+      digits.addEventListener('animationend',()=>{
+        el.textContent = value;
+        el.classList.remove('odometer');
+      },{once:true});
+    });
+    metrics.classList.add('playing');
+  },{threshold:.28});
+  revealMetrics.observe(metrics);
+}
+const reveal = new IntersectionObserver(entries=>{
+  for (const entry of entries) if(entry.isIntersecting) {
+    entry.target.classList.add('visible');
+    reveal.unobserve(entry.target);
+  }
+},{rootMargin:'0px 0px 30px 0px'});
+if (!reduced.matches) {
+  $$('.demo-head,.videos article,.section-heading,.getting-started').forEach(el=>{
+    el.classList.add('motion-ready');
+    reveal.observe(el);
+  });
+}
+scrollMotion();
+
 const viewer = $('#viewer');
 const video = $('video', viewer);
 const chapters = $('.chapters', viewer);
@@ -173,6 +294,7 @@ $$('.player').forEach(link => link.addEventListener('click', e => {
       else button.removeAttribute('aria-current');
     });
   };
+  reel.pause();
   viewer.showModal();
   play();
 }));
@@ -187,6 +309,7 @@ viewer.onclose = () => {
   video.pause();
   video.removeAttribute('src');
   video.load();
+  syncReel();
 };
 
 const copy = $('.copy');
@@ -231,7 +354,9 @@ function setLanguage(en) {
   $('span',language).textContent = local('EN','中文');
   translated.forEach(render => render());
   resetCopy();
-  showFlow(workflow);
+  window.renderArchitecture(english);
+  renderHardware();
+  updateReelLabel();
   highlightSection();
 }
 language.onclick = () => {
